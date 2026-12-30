@@ -53,7 +53,8 @@ python3 scripts/bench.py --base-url https://你的端点域名 --api-key sk-你�
 
 | 端点 | 检测项 | HTTP 状态 | 实测 TTFB | 实时稳定率 & 完整验真记录 |
 | :--- | :--- | :-: | :-: | :--- |
-| `https://clisetup.work` | `/api/status` | `200` | `1.13s` | [查看近 7 天波动与缓存命中实测 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=table_snapshot) |
+| `https://clisetup.work` | `/api/status` | `200` | `923 ms` | [查看近 7 天波动与缓存命中实测 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=table_snapshot) |
+| `https://clisetup.work` | `/v1/models`（无 Key） | `401` | `630 ms` | [查看近 7 天波动与缓存命中实测 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=table_snapshot) |
 
 *注：以上为每周 GitHub Actions（0-Token 纯代码连通探测）自动刷新的海外 Runner 参考快照；国内各地区运营商网络波动不同，建议用 `scripts/bench.py` 本机实测或在站点查看实时状态。*
 <!-- BENCH_SNAPSHOT_END -->
