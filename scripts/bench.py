@@ -199,7 +199,9 @@ def run_verify(base: str, api_key: str, model: str, protocol: str, check_cache: 
     record("PASS", "native-protocol", f"HTTP 200 in {r1['elapsed']*1000:.0f} ms")
 
     if ret_model:
-        if model.lower() in ret_model.lower() or ret_model.lower() in model.lower():
+        req_norm = model.lower().replace(".", "-")
+        ret_norm = ret_model.lower().replace(".", "-")
+        if req_norm in ret_norm or ret_norm in req_norm:
             record("PASS", "model-id-match", f"requested={model}, returned={ret_model}")
         else:
             record("WARN", "model-id-match", f"mismatch: requested={model}, returned={ret_model}")
@@ -256,9 +258,9 @@ def run_verify(base: str, api_key: str, model: str, protocol: str, check_cache: 
     else:
         record("FAIL", "constraint-canary", f"HTTP {r3['status']}")
 
-    # Optional Probe 4: Anthropic Prompt Caching honesty check
+    # Optional Probe 4: Anthropic Prompt Caching honesty check (>=2K tokens to clear model cache threshold)
     if check_cache and protocol == "anthropic":
-        big_sys = ("Reference specification block for cache verification. " * 120).strip()
+        big_sys = ("Reference specification block for cache verification. " * 360).strip()
         c1 = call_model(base, protocol, model, api_key, "Reply OK.", system_prompt=big_sys, cache_system=True, timeout=timeout)
         c2 = call_model(base, protocol, model, api_key, "Reply OK.", system_prompt=big_sys, cache_system=True, timeout=timeout)
         if c1["status"] == 200 and c2["status"] == 200:
@@ -298,7 +300,7 @@ def main() -> int:
     parser.add_argument(
         "--check-cache",
         action="store_true",
-        help="Send a repeated ~1K-token system prompt to verify Anthropic Prompt Caching tokens",
+        help="Send a repeated ~2.5K-token system prompt to verify Anthropic Prompt Caching tokens",
     )
     parser.add_argument("--timeout", type=float, default=20.0, help="Request timeout in seconds")
     args = parser.parse_args()
