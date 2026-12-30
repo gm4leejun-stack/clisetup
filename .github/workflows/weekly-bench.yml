@@ -1,0 +1,93 @@
+name: Weekly 0-Token Bench Snapshot
+
+on:
+  schedule:
+    # Every Monday 02:00 UTC (10:00 CST)
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run 0-token probe and update README snapshot
+        run: |
+          python3 - <<'PY'
+          import datetime, pathlib, re, subprocess, sys
+
+          cmd = [sys.executable, "scripts/bench.py", "--base-url", "https://clisetup.work", "--timeout", "20"]
+          proc = subprocess.run(cmd, capture_output=True, text=True)
+          print(proc.stdout)
+          if proc.stderr:
+              print(proc.stderr, file=sys.stderr)
+
+          def parse_line(tag):
+              m = re.search(rf"^\[{tag}\]\s+GET\s+(\S+)\s+->\s+HTTP\s+(\d+)\s+(\d+)\s+ms", proc.stdout, re.M)
+              if not m:
+                  return None
+              return {"path": m.group(1), "code": int(m.group(2)), "ms": int(m.group(3))}
+
+          status = parse_line("status")
+          models = parse_line("models")
+          if not status or status["code"] == 0:
+              print("Status probe failed or timed out; skipping README update.")
+              sys.exit(0)
+
+          today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+          rows = [
+              f"| `https://clisetup.work` | `/api/status` | `{status['code']}` | `{status['ms']} ms` | [查看近 7 天波动与缓存命中实测 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=table_snapshot) |"
+          ]
+          if models and models["code"] > 0:
+              rows.append(
+                  f"| `https://clisetup.work` | `/v1/models`（无 Key） | `{models['code']}` | `{models['ms']} ms` | [查看近 7 天波动与缓存命中实测 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=table_snapshot) |"
+              )
+
+          block = "\n".join([
+              "<!-- BENCH_SNAPSHOT_START -->",
+              f"### 参考快照（{today} · GitHub Runner 0-Token 探测）",
+              "",
+              "| 端点 | 检测项 | HTTP 状态 | 实测 TTFB | 实时稳定率 & 完整验真记录 |",
+              "| :--- | :--- | :-: | :-: | :--- |",
+              *rows,
+              "",
+              "*注：以上为每周 GitHub Actions（0-Token 纯代码连通探测）自动刷新的海外 Runner 参考快照；国内各地区运营商网络波动不同，建议用 `scripts/bench.py` 本机实测或在站点查看实时状态。*",
+              "<!-- BENCH_SNAPSHOT_END -->",
+          ])
+
+          readme_path = pathlib.Path("README.md")
+          text = readme_path.read_text(encoding="utf-8")
+          updated, count = re.subn(
+              r"<!-- BENCH_SNAPSHOT_START -->.*?<!-- BENCH_SNAPSHOT_END -->",
+              block,
+              text,
+              count=1,
+              flags=re.S,
+          )
+          if count != 1:
+              raise RuntimeError("Could not find BENCH_SNAPSHOT markers in README.md")
+          readme_path.write_text(updated, encoding="utf-8")
+          PY
+
+      - name: Commit and push updated snapshot
+        run: |
+          if git diff --quiet README.md; then
+            echo "No changes to README.md."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "chore(bench): update weekly 0-token endpoint snapshot"
+          git push
