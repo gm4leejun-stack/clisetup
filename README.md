@@ -52,22 +52,22 @@ python3 scripts/bench.py --base-url https://你的端点域名 --api-key sk-你�
 ========================================================================
   clisetup Endpoint X-Ray  |  Protocol, Downgrade & Cache Spot-Check
 ========================================================================
-  Target   : https://your-endpoint
-  Model    : claude-sonnet-5.6   |   Protocol : anthropic
-  Time     : 2026-12-30 09:20 UTC   |   Privacy  : Local-only (stdlib, zero upload)
+  Target   : https://clisetup.work
+  Model    : gpt-6.3-astra   |   Protocol : responses
+  Time     : 2026-12-30 09:24 UTC   |   Privacy  : Local-only (stdlib, zero upload)
   Scope    : Practical spot-check (not 100% cryptographic proof)
 ------------------------------------------------------------------------
-  [PASS] native-protocol       842ms  HTTP 200 on native anthropic wire path
-  [PASS] model-id-match            -  requested=claude-sonnet-5.6 -> returned=claude-sonnet-5-6
-  [PASS] usage-honesty             -  in=41, out=16 tokens
-  [PASS] strict-json-canary        -  exact JSON: {"ok": true, "sum": 42}
-  [PASS] code-trace-canary     790ms  exact output: 114
-  [PASS] counting-canary       712ms  exact match: 3,3
-  [PASS] constraint-canary     805ms  'Bright gold dawns across hills'
-  [PASS] prompt-cache          688ms  created=2524, read=2524 (99% hit)
+  [PASS] native-protocol       4436ms  HTTP 200 on native responses wire path
+  [PASS] model-id-match             -  requested=gpt-6.3-astra -> returned=gpt-6.3-astra
+  [PASS] usage-honesty              -  in=3510, out=13 tokens
+  [PASS] strict-json-canary         -  exact JSON: {"ok":true,"sum":42}
+  [PASS] code-trace-canary     6114ms  exact output: 114
+  [PASS] counting-canary       3792ms  exact match: 3,3
+  [PASS] constraint-canary     3922ms  'Dawn paints clouds crimson gold'
+  [PASS] prompt-cache          6615ms  cached_tokens=2688/2893 (93% hit)
 ------------------------------------------------------------------------
   Verdict  : PASS — All protocol, honesty & capability checks green
-  Summary  : PASS=8  WARN=0  FAIL=0  |  Avg Latency: 767 ms
+  Summary  : PASS=8  WARN=0  FAIL=0  |  Avg Latency: 4976 ms
 ========================================================================
 ```
 
