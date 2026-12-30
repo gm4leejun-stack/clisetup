@@ -4,7 +4,7 @@
 
 **简体中文** · [English](README.en.md)
 
-[![tools: 3 CLIs](https://img.shields.io/badge/tools-Claude%20%7C%20Codex%20%7C%20AGY-1f2937)](benchmarks/compatibility-checklist.md) [![verify: built-in](https://img.shields.io/badge/verify-protocol%20%2B%20canary-0e7490)](#测速与开源验真自检脚本) [![license: MIT](https://img.shields.io/badge/license-MIT-15803d)](LICENSE)
+[![tools: 3 CLIs](https://img.shields.io/badge/tools-Claude%20%7C%20Codex%20%7C%20AGY-1f2937)](benchmarks/compatibility-checklist.md) [![verify: built-in](https://img.shields.io/badge/verify-protocol%20%2B%20canary-0e7490)](#测速与开源验真自检脚本) [![license: MIT](https://img.shields.io/badge/license-MIT-15803d)](LICENSE) [![updated: weekly](https://img.shields.io/badge/updated-weekly-0369a1)](https://github.com/gm4leejun-stack/clisetup/actions/workflows/weekly-bench.yml)
 
 > **在找稳定可直连的测试端点？**
 > [查看近 7 天实时可用率 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=live_status) · [查看 Prompt Caching 实测记录 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=cache_proof) · [生成我的一键接入命令 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=cmd_gen) · [GitHub 登录领测试 Key →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=get_key)
