@@ -1,21 +1,53 @@
 # CLI Setup
 
-一条命令配置 **Claude Code**、**Codex CLI** 与 **Antigravity / Gemini CLI**，附带零依赖端点延迟与协议自检脚本。支持填入**任意兼容的 `BASE_URL` 与 `API_KEY`**。
+一条命令配置 **Claude Code**、**Codex CLI** 与 **Antigravity / Gemini CLI**，附带零依赖的 **端点测速 + 开源验真自检脚本**。支持填入**任意兼容的 `BASE_URL` 与 `API_KEY`**。
 
 **简体中文** · [English](README.en.md)
 
-[![tools: 3 CLIs](https://img.shields.io/badge/tools-Claude%20%7C%20Codex%20%7C%20AGY-1f2937)](benchmarks/compatibility-checklist.md) [![updated: weekly](https://img.shields.io/badge/benchmark-updated%20weekly-0e7490)](benchmarks/compatibility-checklist.md) [![license: MIT](https://img.shields.io/badge/license-MIT-15803d)](LICENSE)
+[![tools: 3 CLIs](https://img.shields.io/badge/tools-Claude%20%7C%20Codex%20%7C%20AGY-1f2937)](benchmarks/compatibility-checklist.md) [![verify: built-in](https://img.shields.io/badge/verify-protocol%20%2B%20canary-0e7490)](#测速与开源验真自检脚本) [![license: MIT](https://img.shields.io/badge/license-MIT-15803d)](LICENSE)
 
-> **还没有稳定测试端点？** 可以在 [clisetup.work](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=intro) 使用 GitHub 账号一键登录（按量充值、不过期；符合条件的老 GitHub 账号可领小额冒烟测试额，先测延迟再决定）。
+> **还没有稳定测试端点？** 可以在 [clisetup.work](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=intro) 使用 GitHub 账号一键登录（按量充值、不过期；符合条件的老 GitHub 账号可领小额冒烟测试额，先自己跑一遍测速与验真再决定）。
 
 ---
 
 ## 快捷入口
 
+- [测速与开源验真自检脚本（核心）](#测速与开源验真自检脚本)
 - [一条命令接入（带自动备份与一键还原）](#一条命令接入)
-- [自检脚本：测你的端点延迟与协议](#测速与协议自检脚本)
 - [三大 CLI 协议与常见踩坑清单](benchmarks/compatibility-checklist.md)
 - [常见问题 FAQ](#常见问题)
+
+---
+
+## 测速与开源验真自检脚本
+
+怕端点**套壳、降智、吞缓存、乱报模型名**？仓库内置零依赖 Python 脚本 [`scripts/bench.py`](scripts/bench.py)，一键做 4 项检查：
+
+1. **连通与延迟（TTFB）**：检测 `/api/status` 与 `/v1/models` 响应；
+2. **原生协议与模型名一致性**：实发原生 `messages` / `responses` / `generateContent` 请求，核对返回 `model` 字段与 `usage` 是否缺失；
+3. **3 道低 Token 能力探针**：严格 JSON、字符计数、多约束禁字母输出，快速筛出明显降智或小模型冒充；
+4. **Prompt Caching 诚实度抽检**（可选 `--check-cache`）：连发两次重复系统提示词，核验 Anthropic `cache_read_input_tokens` 是否如实返回。
+
+```bash
+# 仅测连通与延迟
+python3 scripts/bench.py --base-url https://你的端点域名
+
+# 完整验真自检（自动按模型名选原生协议）
+python3 scripts/bench.py --base-url https://你的端点域名 --api-key sk-你的Key --model claude-sonnet-4-5 --verify
+
+# 顺便检测 Prompt Caching 是否被吞
+python3 scripts/bench.py --base-url https://你的端点域名 --api-key sk-你的Key --model claude-sonnet-4-5 --verify --check-cache
+```
+
+> *客观说明：本脚本属于**协议与能力抽检**，能有效识别套壳、明显降级与吞缓存，但不等同于 100% 密码学防伪。*
+
+### 参考快照（2026-12-30）
+
+| 端点 | 检测项 | HTTP 状态 | 实测 TTFB | 备注 |
+| :--- | :--- | :-: | :-: | :--- |
+| `https://clisetup.work` | `/api/status` | `200` | `1.13s` | 单次探测快照，含 TLS 握手；欢迎 PR 提交其他兼容端点实测对比 |
+
+*注：国内各地区运营商网络波动不同，建议用 `scripts/bench.py` 在你本机实测为准。*
 
 ---
 
@@ -60,26 +92,6 @@ irm https://clisetup.work/setup.ps1 | iex
 | **Antigravity** | `~/.gemini/config/config.json` | `POST /v1beta/models/*:streamGenerateContent` | 网关模式与官方 Google 登录互斥，桌面版需重启 |
 
 完整字段说明、鉴权头要求及长上下文计费倍率提醒 → [查看完整清单](benchmarks/compatibility-checklist.md)
-
----
-
-## 测速与协议自检脚本
-
-仓库内置零依赖 Python 测速脚本 [`scripts/bench.py`](scripts/bench.py)，一键测任意端点的 HTTP 状态、首字节延迟（TTFB）与可用模型接口：
-
-```bash
-python3 scripts/bench.py --base-url https://你的端点域名
-# 带 Key 实测模型列表响应
-python3 scripts/bench.py --base-url https://你的端点域名 --api-key sk-你的Key
-```
-
-### 参考快照（2026-12-30）
-
-| 端点 | 检测项 | HTTP 状态 | 实测 TTFB | 备注 |
-| :--- | :--- | :-: | :-: | :--- |
-| `https://clisetup.work` | `/api/status` | `200` | `1.13s` | 单次探测快照，含 TLS 握手；欢迎 PR 提交其他兼容端点实测对比 |
-
-*注：国内各地区运营商网络波动不同，建议用 `scripts/bench.py` 在你本机实测为准。*
 
 ---
 
