@@ -28,22 +28,47 @@
 
 1. **连通与延迟（TTFB）**：检测 `/api/status` 与 `/v1/models` 响应；
 2. **原生协议与模型名一致性**：实发原生 `messages` / `responses` / `generateContent` 请求，核对返回 `model` 字段与 `usage` 是否缺失；
-3. **3 道低 Token 能力探针**：严格 JSON、字符计数、多约束禁字母输出，快速筛出明显降智或小模型冒充；
-4. **Prompt Caching 诚实度抽检**（可选 `--check-cache`）：连发两次重复系统提示词，核验 Anthropic `cache_read_input_tokens` 是否如实返回。
+3. **4 道低 Token 能力与代码探针**：严格 JSON、Python 引用/切片代码追踪、字符计数、多约束禁字母输出，快速筛出静默降智或小模型偷路由；
+4. **Prompt Caching 诚实度抽检**（可选 `--check-cache`）：支持 **Anthropic (`cache_read_input_tokens`)** 与 **OpenAI Responses (`cached_tokens`)**，连发两次 ~2.5K tokens 重复系统提示词，直接算出缓存命中率。
 
 > **隐私与 Key 安全说明**
-> - **100% 本地运行、零中转、不落盘**：`scripts/bench.py` 仅使用 Python 标准库，你的 `API_KEY` 只会直发给你指定的 `--base-url`，绝不经过第三方服务器，也不会写入日志或磁盘。
+> - **100% 本地运行、不扫盘、零上传、不落盘**：`scripts/bench.py` 仅使用 Python 标准库，你的 `API_KEY` 只会直发给你指定的 `--base-url`，绝不经过第三方服务器，也不会写入日志或磁盘。
 > - **最小权限建议**：强烈建议在服务端生成一个**限额 `$0.1`、1 小时过期**的临时子 Key 跑验真，测完直接吊销即可。
 
 ```bash
-# 仅测连通与延迟
+# 仅测连通与延迟（0 Token）
 python3 scripts/bench.py --base-url https://你的端点域名
 
-# 完整验真自检（自动按模型名选原生协议）
-python3 scripts/bench.py --base-url https://你的端点域名 --api-key sk-你的Key --model claude-sonnet-4-5 --verify
+# 体检 GPT-6.3 Astra（自动走 /v1/responses + 检测缓存命中）
+python3 scripts/bench.py --base-url https://你的端点域名 --api-key sk-你的Key --model gpt-6.3-astra --verify --check-cache
 
-# 顺便检测 Prompt Caching 是否被吞
-python3 scripts/bench.py --base-url https://你的端点域名 --api-key sk-你的Key --model claude-sonnet-4-5 --verify --check-cache
+# 体检 Claude Sonnet 5.6（自动走 /v1/messages + 检测 Prompt Caching）
+python3 scripts/bench.py --base-url https://你的端点域名 --api-key sk-你的Key --model claude-sonnet-5.6 --verify --check-cache
+```
+
+#### 体检报告输出示例（支持直接截图核对）
+
+```text
+========================================================================
+  clisetup Endpoint X-Ray  |  Protocol, Downgrade & Cache Spot-Check
+========================================================================
+  Target   : https://your-endpoint
+  Model    : claude-sonnet-5.6   |   Protocol : anthropic
+  Time     : 2026-12-30 09:20 UTC   |   Privacy  : Local-only (stdlib, zero upload)
+  Scope    : Practical spot-check (not 100% cryptographic proof)
+------------------------------------------------------------------------
+  [PASS] native-protocol       842ms  HTTP 200 on native anthropic wire path
+  [PASS] model-id-match            -  requested=claude-sonnet-5.6 -> returned=claude-sonnet-5-6
+  [PASS] usage-honesty             -  in=41, out=16 tokens
+  [PASS] strict-json-canary        -  exact JSON: {"ok": true, "sum": 42}
+  [PASS] code-trace-canary     790ms  exact output: 114
+  [PASS] counting-canary       712ms  exact match: 3,3
+  [PASS] constraint-canary     805ms  'Bright gold dawns across hills'
+  [PASS] prompt-cache          688ms  created=2524, read=2524 (99% hit)
+------------------------------------------------------------------------
+  Verdict  : PASS — All protocol, honesty & capability checks green
+  Summary  : PASS=8  WARN=0  FAIL=0  |  Avg Latency: 767 ms
+========================================================================
 ```
 
 > *客观说明：本脚本属于**协议与能力抽检**，能有效识别套壳、明显降级与吞缓存，但不等同于 100% 密码学防伪。*
