@@ -235,6 +235,8 @@ def run_verify(
     def badge(level: str) -> str:
         if level == "PASS":
             return st.green("[PASS]")
+        if level == "INFO":
+            return st.cyan("[INFO]")
         if level == "WARN":
             return st.yellow("[WARN]")
         return st.red("[FAIL]")
@@ -243,6 +245,8 @@ def run_verify(
         nonlocal score_pass, score_warn, score_fail
         if level == "PASS":
             score_pass += 1
+        elif level == "INFO":
+            pass
         elif level == "WARN":
             score_warn += 1
         else:
@@ -294,6 +298,8 @@ def run_verify(
                 record("FAIL", "model-id-match", f"possible downgrade! requested={model}, returned={ret_model}")
             else:
                 record("WARN", "model-id-match", f"mismatch: requested={model}, returned={ret_model}")
+    elif protocol == "gemini":
+        record("INFO", "model-id-match", "gemini response omitted optional modelVersion field")
     else:
         record("WARN", "model-id-match", "endpoint omitted model identifier field")
 
