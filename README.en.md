@@ -23,11 +23,11 @@ Detect downgraded models, broken native protocols, missing usage metadata, and s
 # Latency & connectivity only
 python3 scripts/bench.py --base-url https://your-endpoint
 
-# Full protocol + model ID + 3 capability canaries
-python3 scripts/bench.py --base-url https://your-endpoint --api-key sk-your-key --model claude-sonnet-4-5 --verify
+# Full protocol + model ID + 4 coding/capability canaries + Prompt Caching check
+python3 scripts/bench.py --base-url https://your-endpoint --api-key sk-your-key --model gpt-6.3-astra --verify --check-cache
 
-# Also verify Anthropic prompt caching tokens
-python3 scripts/bench.py --base-url https://your-endpoint --api-key sk-your-key --model claude-sonnet-4-5 --verify --check-cache
+# Verify Claude native /v1/messages + Anthropic cache_read_input_tokens
+python3 scripts/bench.py --base-url https://your-endpoint --api-key sk-your-key --model claude-sonnet-5.6 --verify --check-cache
 ```
 
 *Note: This is a practical protocol & capability spot-check, not 100% cryptographic proof.*
