@@ -6,11 +6,18 @@ One-command configuration plus a zero-dependency **latency & model authenticity 
 
 [![tools: 3 CLIs](https://img.shields.io/badge/tools-Claude%20%7C%20Codex%20%7C%20AGY-1f2937)](benchmarks/compatibility-checklist.md) [![verify: built-in](https://img.shields.io/badge/verify-protocol%20%2B%20canary-0e7490)](#latency--authenticity-spot-check) [![license: MIT](https://img.shields.io/badge/license-MIT-15803d)](LICENSE)
 
-> **Need a ready-to-test endpoint?** Sign in with GitHub at [clisetup.work](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup-en&utm_content=intro) (pay-as-you-go, no expiration; eligible GitHub accounts can test with a small smoke-test balance).
+> **Need a ready-to-test endpoint?**
+> [Live 7-Day Uptime →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup-en&utm_content=live_status) · [Prompt Caching Proof →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup-en&utm_content=cache_proof) · [One-Line Setup Generator →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup-en&utm_content=cmd_gen) · [Get GitHub Test Key →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup-en&utm_content=get_key)
+>
+> *(Pay-as-you-go, no expiration; eligible GitHub accounts can test with a small smoke-test balance.)*
 
 ## Latency & Authenticity Spot-Check
 
 Detect downgraded models, broken native protocols, missing usage metadata, and stripped prompt caching:
+
+> **Privacy & Key Safety**
+> - **100% local, zero proxy, no logging**: `scripts/bench.py` uses Python stdlib only. Your `API_KEY` is sent solely to your own `--base-url` and is never stored or forwarded.
+> - **Least-privilege tip**: Use a temporary sub-key (e.g. `$0.1` cap, 1-hour expiry) for verification and revoke it right after.
 
 ```bash
 # Latency & connectivity only
@@ -24,6 +31,14 @@ python3 scripts/bench.py --base-url https://your-endpoint --api-key sk-your-key 
 ```
 
 *Note: This is a practical protocol & capability spot-check, not 100% cryptographic proof.*
+
+## Supported CLIs & Live Verification
+
+| Tool | Config File | Required Wire Path | Live Status & Full Verification |
+| :--- | :--- | :--- | :--- |
+| **Claude Code** | `~/.claude/settings.json` | `POST /v1/messages` | [Live 7-day uptime & cache proof →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup-en&utm_content=table_claude) |
+| **Codex CLI** | `~/.codex/config.toml` | `POST /v1/responses` | [Live 7-day uptime & setup cmd →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup-en&utm_content=table_codex) |
+| **Antigravity** | `~/.gemini/config/config.json` | `POST /v1beta/models/*:streamGenerateContent` | [Live 7-day uptime & setup cmd →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup-en&utm_content=table_agy) |
 
 ## Quick Setup (macOS / Linux)
 

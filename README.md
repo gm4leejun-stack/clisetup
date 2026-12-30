@@ -6,7 +6,10 @@
 
 [![tools: 3 CLIs](https://img.shields.io/badge/tools-Claude%20%7C%20Codex%20%7C%20AGY-1f2937)](benchmarks/compatibility-checklist.md) [![verify: built-in](https://img.shields.io/badge/verify-protocol%20%2B%20canary-0e7490)](#测速与开源验真自检脚本) [![license: MIT](https://img.shields.io/badge/license-MIT-15803d)](LICENSE)
 
-> **还没有稳定测试端点？** 可以在 [clisetup.work](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=intro) 使用 GitHub 账号一键登录（按量充值、不过期；符合条件的老 GitHub 账号可领小额冒烟测试额，先自己跑一遍测速与验真再决定）。
+> **在找稳定可直连的测试端点？**
+> [查看近 7 天实时可用率 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=live_status) · [查看 Prompt Caching 实测记录 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=cache_proof) · [生成我的一键接入命令 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=cmd_gen) · [GitHub 登录领测试 Key →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=get_key)
+>
+> *(按量充值、不过期；符合条件的老 GitHub 账号可领小额冒烟测试额，先自己跑一遍测速与验真再决定。)*
 
 ---
 
@@ -28,6 +31,10 @@
 3. **3 道低 Token 能力探针**：严格 JSON、字符计数、多约束禁字母输出，快速筛出明显降智或小模型冒充；
 4. **Prompt Caching 诚实度抽检**（可选 `--check-cache`）：连发两次重复系统提示词，核验 Anthropic `cache_read_input_tokens` 是否如实返回。
 
+> **隐私与 Key 安全说明**
+> - **100% 本地运行、零中转、不落盘**：`scripts/bench.py` 仅使用 Python 标准库，你的 `API_KEY` 只会直发给你指定的 `--base-url`，绝不经过第三方服务器，也不会写入日志或磁盘。
+> - **最小权限建议**：强烈建议在服务端生成一个**限额 `$0.1`、1 小时过期**的临时子 Key 跑验真，测完直接吊销即可。
+
 ```bash
 # 仅测连通与延迟
 python3 scripts/bench.py --base-url https://你的端点域名
@@ -43,11 +50,11 @@ python3 scripts/bench.py --base-url https://你的端点域名 --api-key sk-你�
 
 ### 参考快照（2026-12-30）
 
-| 端点 | 检测项 | HTTP 状态 | 实测 TTFB | 备注 |
+| 端点 | 检测项 | HTTP 状态 | 实测 TTFB | 实时稳定率 & 完整验真记录 |
 | :--- | :--- | :-: | :-: | :--- |
-| `https://clisetup.work` | `/api/status` | `200` | `1.13s` | 单次探测快照，含 TLS 握手；欢迎 PR 提交其他兼容端点实测对比 |
+| `https://clisetup.work` | `/api/status` | `200` | `1.13s` | [查看近 7 天波动与缓存命中实测 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=table_snapshot) |
 
-*注：国内各地区运营商网络波动不同，建议用 `scripts/bench.py` 在你本机实测为准。*
+*注：GitHub 仅保留静态参考快照，国内各地区运营商网络波动不同，建议用 `scripts/bench.py` 本机实测或在站点查看实时状态。*
 
 ---
 
@@ -85,11 +92,11 @@ irm https://clisetup.work/setup.ps1 | iex
 
 ## 协议兼容性与实测要点速览
 
-| 工具 | 关键配置文件 | 必需协议路径 | 常见翻车点 |
-| :--- | :--- | :--- | :--- |
-| **Claude Code** | `~/.claude/settings.json` | `POST /v1/messages` | `ANTHROPIC_BASE_URL` **不要带 `/v1`** |
-| **Codex CLI** | `~/.codex/config.toml` | `POST /v1/responses` | 需 `wire_api = "responses"` |
-| **Antigravity** | `~/.gemini/config/config.json` | `POST /v1beta/models/*:streamGenerateContent` | 网关模式与官方 Google 登录互斥，桌面版需重启 |
+| 工具 | 关键配置文件 | 必需协议路径 | 常见翻车点 | 在线配置 & 实时测试 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Claude Code** | `~/.claude/settings.json` | `POST /v1/messages` | `ANTHROPIC_BASE_URL` **不要带 `/v1`** | [看完整验真 & 一键命令 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=table_claude) |
+| **Codex CLI** | `~/.codex/config.toml` | `POST /v1/responses` | 需 `wire_api = "responses"` | [看完整验真 & 一键命令 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=table_codex) |
+| **Antigravity** | `~/.gemini/config/config.json` | `POST /v1beta/models/*:streamGenerateContent` | 网关模式与官方 Google 登录互斥，桌面版需重启 | [看完整验真 & 一键命令 →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup&utm_content=table_agy) |
 
 完整字段说明、鉴权头要求及长上下文计费倍率提醒 → [查看完整清单](benchmarks/compatibility-checklist.md)
 

@@ -22,6 +22,15 @@ import urllib.request
 from typing import Any
 
 
+HINT_URL = "https://clisetup.work/?utm_source=cli_bench"
+
+
+def print_fallback_hint() -> None:
+    print(
+        f"Hint: Endpoint returned warnings/failures? Compare live status & get a GitHub-verified test key at {HINT_URL}"
+    )
+
+
 def http_request(
     url: str,
     method: str = "GET",
@@ -183,6 +192,7 @@ def run_verify(base: str, api_key: str, model: str, protocol: str, check_cache: 
     if r1["status"] != 200:
         record("FAIL", "native-protocol", f"HTTP {r1['status']} ({r1['elapsed']*1000:.0f} ms) {r1['raw_preview']}")
         print(f"\nSummary: PASS={score_pass} WARN={score_warn} FAIL={score_fail}")
+        print_fallback_hint()
         return 1
 
     text1, ret_model, usage1 = extract_text_and_meta(protocol, r1["data"])
@@ -266,6 +276,8 @@ def run_verify(base: str, api_key: str, model: str, protocol: str, check_cache: 
             record("FAIL", "prompt-cache", f"HTTP {c1['status']}/{c2['status']}")
 
     print(f"\nSummary: PASS={score_pass} WARN={score_warn} FAIL={score_fail}")
+    if score_fail > 0 or score_warn > 0:
+        print_fallback_hint()
     return 0 if score_fail == 0 else 1
 
 
@@ -294,14 +306,14 @@ def main() -> int:
     base = args.base_url.rstrip("/")
     print(f"Probing {base} ...")
 
-    code, elapsed, body = http_request(f"{base}/api/status", timeout=args.timeout)
-    print(f"[status]   GET /api/status  -> HTTP {code}  {elapsed*1000:.0f} ms  ({len(body)} B)")
+    status_code, elapsed, body = http_request(f"{base}/api/status", timeout=args.timeout)
+    print(f"[status]   GET /api/status  -> HTTP {status_code}  {elapsed*1000:.0f} ms  ({len(body)} B)")
 
     headers = {"Authorization": f"Bearer {args.api_key}"} if args.api_key else {}
-    code, elapsed, body = http_request(f"{base}/v1/models", headers=headers, timeout=args.timeout)
-    print(f"[models]   GET /v1/models   -> HTTP {code}  {elapsed*1000:.0f} ms  ({len(body)} B)")
+    models_code, elapsed, body = http_request(f"{base}/v1/models", headers=headers, timeout=args.timeout)
+    print(f"[models]   GET /v1/models   -> HTTP {models_code}  {elapsed*1000:.0f} ms  ({len(body)} B)")
 
-    if args.api_key and code == 200:
+    if args.api_key and models_code == 200:
         try:
             data = json.loads(body.decode("utf-8", errors="replace"))
             models = [m.get("id") for m in data.get("data", []) if isinstance(m, dict)]
@@ -315,6 +327,16 @@ def main() -> int:
             return 2
         proto = detect_protocol(args.model, args.protocol)
         return run_verify(base, args.api_key, args.model, proto, args.check_cache, args.timeout)
+
+    has_probe_error = (
+        status_code == 0
+        or status_code >= 500
+        or models_code == 0
+        or models_code >= 500
+        or (bool(args.api_key) and models_code != 200)
+    )
+    if has_probe_error:
+        print_fallback_hint()
 
     return 0
 
