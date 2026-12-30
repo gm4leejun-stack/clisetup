@@ -4,7 +4,7 @@ One-command configuration plus a zero-dependency **latency & model authenticity 
 
 [简体中文](README.md) · **English**
 
-[![tools: 3 CLIs](https://img.shields.io/badge/tools-Claude%20%7C%20Codex%20%7C%20AGY-1f2937)](benchmarks/compatibility-checklist.md) [![verify: built-in](https://img.shields.io/badge/verify-protocol%20%2B%20canary-0e7490)](#latency--authenticity-spot-check) [![license: MIT](https://img.shields.io/badge/license-MIT-15803d)](LICENSE)
+[![tools: 3 CLIs](https://img.shields.io/badge/tools-Claude%20%7C%20Codex%20%7C%20AGY-1f2937)](benchmarks/compatibility-checklist.md) [![verify: built-in](https://img.shields.io/badge/verify-protocol%20%2B%20canary-0e7490)](#latency--authenticity-spot-check) [![license: MIT](https://img.shields.io/badge/license-MIT-15803d)](LICENSE) [![updated: weekly](https://img.shields.io/badge/updated-weekly-0369a1)](https://github.com/gm4leejun-stack/clisetup/actions/workflows/weekly-bench.yml)
 
 > **Need a ready-to-test endpoint?**
 > [Live 7-Day Uptime →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup-en&utm_content=live_status) · [Prompt Caching Proof →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup-en&utm_content=cache_proof) · [One-Line Setup Generator →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup-en&utm_content=cmd_gen) · [Get GitHub Test Key →](https://clisetup.work/?utm_source=github&utm_medium=readme&utm_campaign=clisetup-en&utm_content=get_key)
